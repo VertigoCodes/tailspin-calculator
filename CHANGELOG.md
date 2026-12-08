@@ -52,7 +52,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BUG-002: No End Turn button - 🟡 Fixed (Added Confirm Score & End Turn button)
 - BUG-004: App dictates turn actions - 🟡 Fixed (Removed turn phase gating, passive calculator mode)
 - BUG-005: Scores not accumulating - 🟡 Fixed (Refactored submitWord/confirmScore flow)
-- BUG-003: Card UI elements spilling content / redesign needed - 🔴 Open (Medium)
+- BUG-006: Game state persists across browser sessions (localStorage) - 🟡 Fixed (Dev-mode localStorage clear in main.tsx)
+- BUG-003: Card UI elements spilling content / redesign needed - 🟡 Fixed (Complete UI redesign)
+
+### Design System & UI Redesign (see design.md)
+- Created `design.md` — complete design system with color palette, typography, layout structure, component styles
+- Created `design_files/` directory with subfolders (figma-exports, ui-mockups, card-designs, color-palette, typography) — gitignored
+- Added `.gitignore` with `design_files/` exclusion
+- Colors: #2E406E (navy), #1E1E1E (charcoal), #FEFEFE (white), #FE5B3F (coral)
+- Fonts: Inter (primary), Helvetica Neue (secondary option)
+- Created Home page with navbar, hero section, CTA buttons ("Start Scoring", "How to Play")
+- Updated GameSetup with player count slider (2-6), name fields with orange hover borders
+- Created standalone Rules page with SPEC.md content
+- Added Footer component with brand links
+- Added React Router for page navigation (/setup, /game, /rules, /gameover)
+- Updated Layout to include Footer
+- All components use design system colors, typography (Inter), and spacing
 
 ---
 

@@ -73,16 +73,43 @@
 **Related Docs Updated**: CHANGELOG.md
 
 ### BUG-003: Card UI elements spilling content / redesign needed
-**Status**: 🔴 Open  
+**Status**: 🟡 Fixed  
 **Severity**: Medium  
-**Component**: GameCard / UI Components  
+**Component**: GameCard / UI Components / All Pages  
 **Reported**: 2026-01-08  
-**Description**: Card content appears to spill out of card boundaries. UI needs redesign. User may provide Figma reference.  
+**Description**: Card content appeared to spill out of card boundaries. UI needed redesign with consistent design system.  
+**Fix**: Complete UI redesign using design.md system:
+- Created Home page with dark theme (#1E1E1E bg), navy (#2E406E) and coral (#FE5B3F) accents
+- Updated GameSetup with slider (2-6 players), name fields with orange hover borders (#FE5B3F)
+- Created standalone Rules page with SPEC.md content
+- Added Footer component
+- Added React Router for page navigation
+- Updated Layout to include Footer
+- All components use design system colors, typography (Inter), and spacing  
+**Files Modified**: 
+- `src/components/pages/Home.tsx` - New landing page
+- `src/components/pages/Rules.tsx` - New rules page
+- `src/components/game/GameSetup.tsx` - Redesigned with slider + name fields
+- `src/components/layout/Footer.tsx` - New footer component
+- `src/components/layout/Layout.tsx` - Added Footer
+- `src/components/layout/Header.tsx` - Updated for home page
+- `src/App.tsx` - Added React Router with routes  
+**Related Docs Updated**: CHANGELOG.md, design.md
+
+### BUG-006: Game state persists across browser sessions (localStorage)
+**Status**: 🟡 Fixed  
+**Severity**: Medium  
+**Component**: GameStore / main.tsx  
+**Reported**: 2026-12-09  
+**Description**: Player names and scores from previous rounds were visible on app relaunch because Zustand persist middleware saves state to localStorage under key `tailspin-game-state`.  
 **Reproduction Steps**:
-1. Observe card elements during gameplay  
-**Fix**: Redesign card UI components with proper containment. Await Figma reference from user  
-**Files Modified**: (pending fix)  
-**Related Docs Updated**: (pending fix)
+1. Play a game with players and scores
+2. Close browser / refresh page
+3. Reopen app - previous players and scores still visible  
+**Fix**: Added `localStorage.removeItem('tailspin-game-state')` in `main.tsx` when `import.meta.env.DEV` is true. Development launches now start fresh every time. Production builds still persist state for resume capability.  
+**Files Modified**: 
+- `src/main.tsx` - Added dev-mode localStorage clear  
+**Related Docs Updated**: CHANGELOG.md
 
 ### BUG-004: App dictates turn actions instead of passive score calculator
 **Status**: 🟡 Fixed  
