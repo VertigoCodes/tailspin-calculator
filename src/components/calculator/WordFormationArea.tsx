@@ -12,17 +12,106 @@ import { Input } from '../shared/Input';
 import { useSettings } from '../../hooks/useGameState';
 import type { Card, ScoreChangerCard } from '../../types/cards';
 
+// Digraphs per SPEC.md: CH, EE, ER, IN, OO, QU, SH, ST, TH
+const DIGRAPHS = new Set(['CH', 'EE', 'ER', 'IN', 'OO', 'QU', 'SH', 'ST', 'TH']);
+
+// Letter point values per SPEC.md deck composition
+const LETTER_POINTS: Record<string, number> = {
+  A: 2, B: 7, C: 5, D: 5, E: 2, F: 7, G: 7, H: 7, I: 2, J: 12,
+  K: 7, L: 3, M: 7, N: 4, O: 2, P: 6, Q: 10, R: 5, S: 4, T: 3,
+  U: 4, V: 10, W: 10, X: 12, Y: 5, Z: 12,
+};
+
+// Digraph point values per SPEC.md deck composition
+const DIGRAPH_POINTS: Record<string, number> = {
+  CH: 10, EE: 5, ER: 8, IN: 8, OO: 5, QU: 10, SH: 10, ST: 8, TH: 8,
+};
+
+/**
+ * Parse a keyboard input token into a Card object.
+ * Supports: single letters (A-Z), digraphs (CH, EE, etc.), wildcards (VOWEL, CONS, ANY)
+ */
+function tokenToCard(token: string): Card | null {
+  const upper = token.trim().toUpperCase();
+  if (!upper) return null;
+
+  // Digraph check
+  if (DIGRAPHS.has(upper)) {
+    return {
+      id: `kbd-dg-${upper}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      name: upper,
+      type: 'digraph',
+      letter: upper,
+      frequency: 1,
+      points: DIGRAPH_POINTS[upper] || 0,
+      letterCount: 2,
+      isDigraph: true,
+    };
+  }
+
+  // Wildcard check
+  if (upper === 'VOWEL') {
+    return {
+      id: `kbd-wild-vowel-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      name: 'USE A VOWEL',
+      type: 'wildcard',
+      wildcardType: 'vowel',
+      frequency: 1,
+      points: 1,
+      letterCount: 1,
+    };
+  }
+  if (upper === 'CONSONANT' || upper === 'CONS') {
+    return {
+      id: `kbd-wild-cons-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      name: 'USE A CONSONANT',
+      type: 'wildcard',
+      wildcardType: 'consonant',
+      frequency: 1,
+      points: 1,
+      letterCount: 1,
+    };
+  }
+  if (upper === 'ANY') {
+    return {
+      id: `kbd-wild-any-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      name: 'USE A LETTER',
+      type: 'wildcard',
+      wildcardType: 'any',
+      frequency: 1,
+      points: 1,
+      letterCount: 1,
+    };
+  }
+
+  // Single letter check
+  if (/^[A-Z]$/.test(upper)) {
+    return {
+      id: `kbd-letter-${upper}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      name: upper,
+      type: 'letter',
+      letter: upper,
+      frequency: 1,
+      points: LETTER_POINTS[upper] || 0,
+      letterCount: 1,
+      isDigraph: false,
+    };
+  }
+
+  return null;
+}
+
 interface WordFormationAreaProps {
   availableCards: Card[];
   onAddCard: (card: Card) => void;
   onRemoveCard: (index: number) => void;
   onSetScoreChanger: (card: ScoreChangerCard | null) => void;
   onSubmitWord: () => void;
+  onClearCards?: () => void;
   canSubmit: boolean;
   isValidating: boolean;
   validationMessage?: string;
   liveScore: ReturnType<typeof import('../../utils/scoring').getLiveScorePreview>;
-  selectedAction: ReturnType<typeof import('../../stores/gameStore').useSelectedAction>;
 }
 
 export function WordFormationArea({
@@ -31,11 +120,11 @@ export function WordFormationArea({
   onRemoveCard,
   onSetScoreChanger: _onSetScoreChanger,
   onSubmitWord,
-  canSubmit,
+  onClearCards,
+  canSubmit: _canSubmit,
   isValidating,
   validationMessage,
   liveScore,
-  selectedAction,
 }: WordFormationAreaProps) {
   const wordRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,9 +150,34 @@ export function WordFormationArea({
     } catch {}
   }, [onAddCard]);
 
-  // Handle keyboard input
+  // Handle keyboard input - parses space-separated tokens into cards
   const handleKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && keyboardWord.trim() && canSubmit) {
+    if (e.key === 'Enter' && keyboardWord.trim()) {
+      const tokens = keyboardWord.trim().split(/\s+/);
+      const cards: Card[] = [];
+      let invalidToken: string | null = null;
+
+      for (const token of tokens) {
+        const card = tokenToCard(token);
+        if (card) {
+          cards.push(card);
+        } else {
+          invalidToken = token;
+          break;
+        }
+      }
+
+      if (invalidToken) {
+        setKeyboardWord('');
+        inputRef.current?.blur();
+        return;
+      }
+
+      // Clear existing cards and add parsed cards
+      onClearCards?.();
+      cards.forEach(card => onAddCard(card));
+
+      // Submit the word
       onSubmitWord();
       setKeyboardWord('');
       inputRef.current?.blur();
@@ -71,7 +185,7 @@ export function WordFormationArea({
       setKeyboardWord('');
       inputRef.current?.blur();
     }
-  }, [keyboardWord, canSubmit, onSubmitWord]);
+  }, [keyboardWord, onAddCard, onClearCards, onSubmitWord]);
 
   // Auto-focus input when in keyboard mode
   useEffect(() => {
@@ -111,9 +225,7 @@ export function WordFormationArea({
         className={`
           flex-1 flex flex-wrap items-center justify-center gap-2 min-h-[120px]
           p-4 rounded-xl border-2 border-dashed transition-all duration-200
-          ${selectedAction === 'make_word'
-            ? 'border-gold-500/50 bg-gold-500/5'
-            : 'border-wood-600/50 bg-wood-800/30'}
+          border-wood-600/50 bg-wood-800/30
         `}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
@@ -161,14 +273,14 @@ export function WordFormationArea({
             value={keyboardWord}
             onChange={e => setKeyboardWord(e.target.value.toUpperCase())}
             onKeyDown={handleKeyDown}
-            placeholder="Type word and press Enter..."
+            placeholder='Type word (e.g. "S C OO T E R") and press Enter...'
             className="text-center text-2xl font-serif tracking-widest"
-            maxLength={15}
+            maxLength={30}
             autoComplete="off"
             spellCheck={false}
           />
           <p className="text-xs text-wood-400 text-center mt-1">
-            Press Enter to submit, Escape to clear
+            Use spaces between letters/digraphs. Press Enter to submit, Escape to clear.
           </p>
         </div>
       )}

@@ -5,6 +5,7 @@
 
 import type { ReactNode } from 'react';
 import { Header } from './Header';
+import { Footer } from './Footer';
 import { ToastContainer } from '../shared/Toast';
 import { useToasts } from '../../hooks/useGameState';
 
@@ -24,6 +25,7 @@ export function Layout({ children, className = '' }: LayoutProps) {
           {children}
         </div>
       </main>
+      <Footer />
       <ToastContainer toasts={toasts} onClose={removeToast} />
     </div>
   );

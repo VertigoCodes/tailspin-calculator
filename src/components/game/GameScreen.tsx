@@ -5,7 +5,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, SkipForward } from 'lucide-react';
 import { Layout } from '../layout';
 import { PlayerScores, ScoreBar } from './PlayerScores';
 import { TurnActions } from './TurnActions';
@@ -28,7 +28,6 @@ export function GameScreen() {
     drawPileCount,
     discardPileCount: _discardPileCount,
     pendingGameChanger,
-    currentWord,
     roundScores: _roundScores,
     showRules,
     toggleRules,
@@ -36,7 +35,7 @@ export function GameScreen() {
     removeCardFromWord,
     setScoreChanger,
     submitWord: _submitWord,
-    clearCurrentWord: _clearCurrentWord,
+    clearCurrentWord,
     validateCurrentWord: _validateCurrentWord,
     selectedAction: _selectedAction,
     challengeLastWord: _challengeLastWord,
@@ -49,48 +48,39 @@ export function GameScreen() {
   const currentPlayer = useCurrentPlayer();
   const {
     currentWord: wordState,
+    pendingScore,
     liveScore,
     canSubmit,
     addCard: _addCard,
     removeCard: _removeCard,
     validate: _validate,
     submit,
-    selectedAction: wordSelectedAction,
+    confirmScore,
   } = useWordFormation();
   
   const { showChallenge: challengeOpen, challengeLastWord: _doChallenge, dismissChallenge: doDismiss, lastWordToChallenge: challengeWord } = useChallenge();
   
-  const [showScoreBreakdown, setShowScoreBreakdown] = useState(false);
-  const [pendingScoreBreakdown, setPendingScoreBreakdown] = useState<typeof wordState.liveScore | null>(null);
   const [_showWordValidator, _setShowWordValidator] = useState(false);
 
   // Available cards for selection (simplified - shows all card types)
   // In a real implementation, this would be the player's hand
   const availableCards = useAvailableCards() as import('../../types/cards').Card[];
 
-  // Handle word submission with score breakdown
+  // Handle word submission - validates, calculates score, shows breakdown modal
   const handleSubmitWord = useCallback(async () => {
     if (!canSubmit) return;
-    
-    const breakdown = liveScore;
-    if (breakdown) {
-      setPendingScoreBreakdown(breakdown);
-      setShowScoreBreakdown(true);
-    }
-    
     await submit();
-  }, [canSubmit, liveScore, submit]);
+  }, [canSubmit, submit]);
 
-  // Handle score breakdown confirmation
+  // Handle score breakdown confirmation - commits score and advances turn
   const handleConfirmScore = useCallback(() => {
-    setShowScoreBreakdown(false);
-    setPendingScoreBreakdown(null);
-  }, []);
+    confirmScore();
+  }, [confirmScore]);
 
   const handleCancelScore = useCallback(() => {
-    setShowScoreBreakdown(false);
-    setPendingScoreBreakdown(null);
-  }, []);
+    // Cancel just clears the pending score without committing
+    clearCurrentWord();
+  }, [clearCurrentWord]);
 
   // Render based on phase
   if (isSetup) {
@@ -153,12 +143,24 @@ export function GameScreen() {
             onRemoveCard={removeCardFromWord}
             onSetScoreChanger={setScoreChanger}
             onSubmitWord={handleSubmitWord}
+            onClearCards={clearCurrentWord}
             canSubmit={canSubmit}
             isValidating={wordState.isValid && !wordState.validationMessage}
             validationMessage={wordState.validationMessage}
             liveScore={liveScore}
-            selectedAction={wordSelectedAction}
           />
+          
+          {/* End Turn Button */}
+          {pendingScore && (
+            <div className="mt-4">
+              <Button variant="accent" size="lg" fullWidth onClick={handleConfirmScore} leftIcon={<SkipForward className="w-5 h-5" />}>
+                Confirm Score & End Turn
+              </Button>
+              <p className="text-xs text-wood-400 text-center mt-2">
+                Score pending: {pendingScore.breakdown.total} pts. Confirm to add to {pendingScore.playerName}'s total and end turn.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Right: Player Scores + Turn Actions */}
@@ -184,15 +186,15 @@ export function GameScreen() {
 
       {/* Score Breakdown Modal */}
       <AnimatePresence>
-        {showScoreBreakdown && pendingScoreBreakdown && (
+        {pendingScore && (
           <ScoreBreakdownModal
-            breakdown={pendingScoreBreakdown}
-            word={currentWord.text.toUpperCase()}
-            playerName={currentPlayer?.name || 'Player'}
+            breakdown={pendingScore.breakdown}
+            word={pendingScore.wordText}
+            playerName={pendingScore.playerName}
             onConfirm={handleConfirmScore}
             onCancel={handleCancelScore}
-            isValid={currentWord.isValid}
-            validationMessage={currentWord.validationMessage}
+            isValid={wordState.isValid}
+            validationMessage={wordState.validationMessage}
           />
         )}
       </AnimatePresence>

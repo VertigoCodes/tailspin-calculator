@@ -411,3 +411,45 @@ Option 2 - Fix all errors systematically while maintaining strict TypeScript mod
 - Prefixed intentionally unused variables with `_` or removed them
 - Fixed async/await in non-async functions
 - Added test harness with Vitest for core utilities
+
+---
+
+## ADR-013: Design System & UI Framework
+
+**Date:** 2026-12-09  
+**Status:** Accepted  
+**Decision:** Define a design system in `design.md` with Tailwind CSS v4, Inter font, and a 4-color palette (#2E406E, #1E1E1E, #FEFEFE, #FE5B3F). Design assets stored in gitignored `design_files/` directory.
+
+### Context
+The application needed a cohesive visual design language for the home page, game setup, and rules pages. Figma exports were provided as reference for the hero section with "Start Scoring" and "How to Play" buttons, player count slider, and player name fields.
+
+### Options Considered
+1. **Tailwind CSS v4 + Custom Design System** (Chosen)
+   - Pros: Already configured in project, utility-first, rapid iteration, easy theming via config
+   - Cons: Requires manual design token definition
+2. **Component Library (e.g., MUI, Chakra, Radix)**
+   - Pros: Pre-built accessible components, faster initial development
+   - Cons: Heavy bundle, less design control, theming overhead
+3. **Custom CSS + CSS Modules**
+   - Pros: Full control, no framework overhead
+   - Cons: More boilerplate, harder to maintain consistency
+
+### Decision
+Option 1 - Tailwind CSS v4 with a custom design system documented in `design.md`
+
+### Rationale
+- Tailwind v4 is already integrated and configured in the project
+- Utility-first approach allows rapid UI iteration during redesign
+- Design tokens (colors, typography, spacing) documented centrally in `design.md`
+- Figma exports stored locally in gitignored `design_files/` for reference without committing binary assets
+
+### Consequences
+- Positive: Centralized design documentation, consistent styling across pages, easy to update theme
+- Negative: Requires manual implementation of all UI components from scratch
+- Neutral: Design assets (Figma exports) are gitignored, only referenced locally
+
+### Implementation Notes
+- Color palette: #2E406E (navy), #1E1E1E (charcoal), #FEFEFE (white), #FE5B3F (coral)
+- Typography: Inter (primary, via Google Fonts), Helvetica Neue (secondary option, via @font-face if licensed)
+- Layout: Hero section with CTA buttons, game setup with player slider (2-6), rules page from SPEC.md
+- Design files folder: `design_files/` — gitignored, contains figma-exports, ui-mockups, card-designs
