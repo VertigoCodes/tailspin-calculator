@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="24" fill="#1a1a2e"/>
+  <rect x="16" y="16" width="160" height="160" rx="16" fill="#16213e" stroke="#ffc01a" stroke-width="3"/>
+  <text x="96" y="115" font-family="Georgia, serif" font-size="80" font-weight="bold" fill="#ffc01a" text-anchor="middle" dominant-baseline="middle">T</text>
+  <text x="96" y="150" font-family="Georgia, serif" font-size="16" fill="#f5f0e8" text-anchor="middle">TailSpin</text>
+</svg>

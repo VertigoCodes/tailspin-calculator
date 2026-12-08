@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "totalCards": 110,
+  "description": "TailSpin complete deck composition - 110 cards",
+  "letterAndDigraphCards": [
+    { "id": "letter_A", "name": "A", "type": "letter", "letter": "A", "frequency": 7, "points": 2, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_B", "name": "B", "type": "letter", "letter": "B", "frequency": 2, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_C", "name": "C", "type": "letter", "letter": "C", "frequency": 2, "points": 5, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_CH", "name": "CH", "type": "digraph", "letter": "CH", "frequency": 1, "points": 10, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_D", "name": "D", "type": "letter", "letter": "D", "frequency": 3, "points": 5, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_E", "name": "E", "type": "letter", "letter": "E", "frequency": 9, "points": 2, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_EE", "name": "EE", "type": "digraph", "letter": "EE", "frequency": 1, "points": 5, "letterCount": 2, "isDigraph": true },
+    { "id": "digraph_ER", "name": "ER", "type": "digraph", "letter": "ER", "frequency": 1, "points": 8, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_F", "name": "F", "type": "letter", "letter": "F", "frequency": 1, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_G", "name": "G", "type": "letter", "letter": "G", "frequency": 3, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_H", "name": "H", "type": "letter", "letter": "H", "frequency": 2, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_I", "name": "I", "type": "letter", "letter": "I", "frequency": 7, "points": 2, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_IN", "name": "IN", "type": "digraph", "letter": "IN", "frequency": 1, "points": 8, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_J", "name": "J", "type": "letter", "letter": "J", "frequency": 1, "points": 12, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_K", "name": "K", "type": "letter", "letter": "K", "frequency": 1, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_L", "name": "L", "type": "letter", "letter": "L", "frequency": 3, "points": 3, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_M", "name": "M", "type": "letter", "letter": "M", "frequency": 2, "points": 7, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_N", "name": "N", "type": "letter", "letter": "N", "frequency": 3, "points": 4, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_O", "name": "O", "type": "letter", "letter": "O", "frequency": 7, "points": 2, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_OO", "name": "OO", "type": "digraph", "letter": "OO", "frequency": 1, "points": 5, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_P", "name": "P", "type": "letter", "letter": "P", "frequency": 2, "points": 6, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_QU", "name": "QU", "type": "digraph", "letter": "QU", "frequency": 1, "points": 10, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_R", "name": "R", "type": "letter", "letter": "R", "frequency": 4, "points": 5, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_S", "name": "S", "type": "letter", "letter": "S", "frequency": 4, "points": 4, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_SH", "name": "SH", "type": "digraph", "letter": "SH", "frequency": 1, "points": 10, "letterCount": 2, "isDigraph": true },
+    { "id": "digraph_ST", "name": "ST", "type": "digraph", "letter": "ST", "frequency": 1, "points": 8, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_T", "name": "T", "type": "letter", "letter": "T", "frequency": 4, "points": 3, "letterCount": 1, "isDigraph": false },
+    { "id": "digraph_TH", "name": "TH", "type": "digraph", "letter": "TH", "frequency": 1, "points": 8, "letterCount": 2, "isDigraph": true },
+    { "id": "letter_U", "name": "U", "type": "letter", "letter": "U", "frequency": 3, "points": 4, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_V", "name": "V", "type": "letter", "letter": "V", "frequency": 1, "points": 10, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_W", "name": "W", "type": "letter", "letter": "W", "frequency": 1, "points": 10, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_X", "name": "X", "type": "letter", "letter": "X", "frequency": 1, "points": 12, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_Y", "name": "Y", "type": "letter", "letter": "Y", "frequency": 2, "points": 5, "letterCount": 1, "isDigraph": false },
+    { "id": "letter_Z", "name": "Z", "type": "letter", "letter": "Z", "frequency": 1, "points": 12, "letterCount": 1, "isDigraph": false }
+  ],
+  "wildcardCards": [
+    { "id": "wildcard_vowel", "name": "USE A VOWEL", "type": "wildcard", "wildcardType": "vowel", "frequency": 3, "points": 1, "letterCount": 1 },
+    { "id": "wildcard_consonant", "name": "USE A CONSONANT", "type": "wildcard", "wildcardType": "consonant", "frequency": 3, "points": 1, "letterCount": 1 },
+    { "id": "wildcard_any", "name": "USE A LETTER", "type": "wildcard", "wildcardType": "any", "frequency": 4, "points": 1, "letterCount": 1 }
+  ],
+  "scoreChangerCards": [
+    { "id": "scorechanger_double", "name": "DOUBLE IT!", "type": "scorechanger", "changerType": "double", "frequency": 2, "points": 0, "letterCount": 0 },
+    { "id": "scorechanger_triple", "name": "TRIPLE IT!", "type": "scorechanger", "changerType": "triple", "frequency": 2, "points": 0, "letterCount": 0 },
+    { "id": "scorechanger_split", "name": "SPLIT IT!", "type": "scorechanger", "changerType": "split", "frequency": 3, "points": 0, "letterCount": 0 }
+  ],
+  "gameChangerCards": [
+    { "id": "gamechanger_switch", "name": "SWITCH IT!", "type": "gamechanger", "changerType": "switch", "frequency": 2, "points": 0, "letterCount": 0 },
+    { "id": "gamechanger_ditch", "name": "DITCH IT!", "type": "gamechanger", "changerType": "ditch", "frequency": 2, "points": 0, "letterCount": 0 },
+    { "id": "gamechanger_noway", "name": "NO WAY!", "type": "gamechanger", "changerType": "noway", "frequency": 4, "points": 0, "letterCount": 0 }
+  ]
+}
