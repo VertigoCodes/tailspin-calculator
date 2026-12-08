@@ -42,6 +42,17 @@ export interface FormingWord {
   scoreChanger: ScoreChangerCard | null;
 }
 
+export interface PendingScore {
+  breakdown: ScoreBreakdown;
+  wordText: string;
+  cards: Card[];
+  playerId: string;
+  playerName: string;
+  turn: number;
+  drawPileCount: number;
+  discardPileCount: number;
+}
+
 export interface ToastMessage {
   id: string;
   message: string;
@@ -72,6 +83,9 @@ export interface GameState {
   pendingNoWay: boolean;
   selectedAction: TurnAction | null;
   rolledDieValue: number | null;
+  
+  // Pending score (awaiting confirmation before committing)
+  pendingScore: PendingScore | null;
   
   // Word being formed
   currentWord: FormingWord;
@@ -105,7 +119,8 @@ export interface GameActions {
   clearCurrentWord: () => void;
   setScoreChanger: (card: ScoreChangerCard | null) => void;
   validateCurrentWord: () => Promise<void>;
-  submitWord: () => void;
+  submitWord: () => Promise<void>;
+  confirmScore: () => void;
   
   // Deck management
   drawCards: (count: number) => Card[];

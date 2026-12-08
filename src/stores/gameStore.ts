@@ -35,6 +35,7 @@ const INITIAL_STATE: GameState = {
   pendingNoWay: false,
   selectedAction: null,
   rolledDieValue: null,
+  pendingScore: null,
   currentWord: {
     cards: [],
     text: '',
@@ -66,6 +67,18 @@ export const useGameStore = create<GameStore>()(
         const scores: Record<string, number> = {};
         players.forEach(p => { scores[p.id] = 0; });
 
+        // Draw a starter card from the deck to begin the first word
+        const starterCard: Card = {
+          id: 'starter-0',
+          name: 'A',
+          type: 'letter',
+          letter: 'A',
+          frequency: 1,
+          points: 2,
+          letterCount: 1,
+          isDigraph: false,
+        };
+
         set({
           players,
           currentPlayerIndex: 0,
@@ -74,15 +87,16 @@ export const useGameStore = create<GameStore>()(
           turnPhase: 'start',
           scores,
           roundScores: [],
-          drawPileCount: 110 - (players.length * 11), // 11 cards per player
-          discardPileCount: 0,
+          drawPileCount: 110 - (players.length * 11) - 1, // 11 cards per player + 1 starter
+          discardPileCount: 1, // starter card is face up
           pendingGameChanger: null,
           pendingNoWay: false,
           selectedAction: null,
           rolledDieValue: null,
+          pendingScore: null,
           currentWord: {
-            cards: [],
-            text: '',
+            cards: [starterCard],
+            text: starterCard.letter,
             isValid: false,
             liveScore: null,
             scoreChanger: null,
@@ -93,7 +107,7 @@ export const useGameStore = create<GameStore>()(
           lastWordToChallenge: null,
         });
 
-        get().addToast(`Game started! ${players[0].name}'s turn`, 'info');
+        get().addToast(`Game started! Starter card: ${starterCard.letter}. ${players[0].name}'s turn`, 'info');
       },
 
       endGame: () => {
@@ -333,8 +347,6 @@ export const useGameStore = create<GameStore>()(
           currentWord, 
           currentPlayerIndex, 
           players, 
-          scores, 
-          roundScores,
           drawPileCount,
           discardPileCount,
           turnNumber 
@@ -365,7 +377,7 @@ export const useGameStore = create<GameStore>()(
           return;
         }
 
-        // Calculate score
+        // Calculate score (do NOT commit yet - wait for confirmScore)
         const scoreChanger = currentWord.cards.find(c => c.type === 'scorechanger') as ScoreChangerCard | null;
         const breakdown = calculateScore({
           cards: wordCards,
@@ -374,60 +386,105 @@ export const useGameStore = create<GameStore>()(
           playerCount: players.length,
         });
 
-        // Update scores
-        const newScores = { ...scores };
-        const pointsEarned = breakdown.perPlayer ?? breakdown.total;
-        
-        if (breakdown.modifier === 'split') {
-          // Split: all players get the divided score
-          players.forEach(p => {
-            newScores[p.id] = (newScores[p.id] || 0) + breakdown.perPlayer!;
-          });
-        } else {
-          newScores[currentPlayer.id] = (newScores[currentPlayer.id] || 0) + pointsEarned;
-        }
-
-        // Create round score record
-        const roundScore: RoundScore = {
-          id: generateId(),
-          playerId: currentPlayer.id,
-          playerName: currentPlayer.name,
-          turn: turnNumber,
-          word: wordText.toUpperCase(),
-          cards: wordCards,
-          breakdown,
-          timestamp: Date.now(),
-        };
-
-        // Update state
+        // Store pending score for confirmation
         set({
-          scores: newScores,
-          roundScores: [...roundScores, roundScore],
-          drawPileCount: drawPileCount - wordCards.length,
-          discardPileCount: discardPileCount + wordCards.length,
           currentWord: {
-            cards: [],
-            text: '',
+            ...currentWord,
             isValid: true,
             validationMessage: undefined,
             liveScore: breakdown,
-            scoreChanger: null,
+            scoreChanger: scoreChanger || null,
           },
-          lastWordToChallenge: roundScore,
-          turnPhase: 'scoring',
+          pendingScore: {
+            breakdown,
+            wordText: wordText.toUpperCase(),
+            cards: wordCards,
+            playerId: currentPlayer.id,
+            playerName: currentPlayer.name,
+            turn: turnNumber,
+            drawPileCount: drawPileCount - wordCards.length,
+            discardPileCount: discardPileCount + wordCards.length,
+          },
         });
 
         // Show score toast
         const modifierText = breakdown.modifier !== 'none' 
           ? ` (${breakdown.modifier.toUpperCase()}!)` 
           : '';
+        const pointsEarned = breakdown.perPlayer ?? breakdown.total;
         get().addToast(
-          `✅ ${currentPlayer.name} played "${wordText.toUpperCase()}" for ${pointsEarned} pts${modifierText}!`, 
+          `✅ ${currentPlayer.name} played "${wordText.toUpperCase()}" for ${pointsEarned} pts${modifierText}! Confirm to end turn.`, 
           'success'
         );
+      },
+
+      confirmScore: () => {
+        const { pendingScore, scores, roundScores, players, currentPlayerIndex } = get();
+        
+        if (!pendingScore) {
+          get().addToast('No pending score to confirm', 'warning');
+          return;
+        }
+
+        const { breakdown, wordText, cards, playerId, playerName, turn, drawPileCount: newDrawCount, discardPileCount: newDiscardCount } = pendingScore;
+        
+        // Commit scores
+        const newScores = { ...scores };
+        const pointsEarned = breakdown.perPlayer ?? breakdown.total;
+        
+        if (breakdown.modifier === 'split') {
+          players.forEach(p => {
+            newScores[p.id] = (newScores[p.id] || 0) + breakdown.perPlayer!;
+          });
+        } else {
+          newScores[playerId] = (newScores[playerId] || 0) + pointsEarned;
+        }
+
+        // Create round score record
+        const roundScore: RoundScore = {
+          id: generateId(),
+          playerId,
+          playerName,
+          turn,
+          word: wordText,
+          cards,
+          breakdown,
+          timestamp: Date.now(),
+        };
+
+        // Advance to next player
+        const nextIndex = (currentPlayerIndex + 1) % players.length;
+        const nextPlayer = players[nextIndex];
+
+        // Update state
+        set({
+          scores: newScores,
+          roundScores: [...roundScores, roundScore],
+          drawPileCount: newDrawCount,
+          discardPileCount: newDiscardCount,
+          currentPlayerIndex: nextIndex,
+          turnNumber: nextIndex === 0 ? turn + 1 : turn,
+          turnPhase: 'start',
+          selectedAction: null,
+          rolledDieValue: null,
+          pendingGameChanger: null,
+          pendingNoWay: false,
+          currentWord: {
+            cards: [],
+            text: '',
+            isValid: false,
+            validationMessage: undefined,
+            liveScore: null,
+            scoreChanger: null,
+          },
+          pendingScore: null,
+          lastWordToChallenge: roundScore,
+        });
+
+        get().addToast(`${nextPlayer.name}'s turn`, 'info');
 
         // Check game end condition (deck exhausted)
-        if (drawPileCount - wordCards.length <= 0) {
+        if (newDrawCount <= 0) {
           get().endGame();
         }
       },
@@ -557,3 +614,5 @@ export const useDrawPileCount = () => useGameStore(state => state.drawPileCount)
 export const useShowRules = () => useGameStore(state => state.showRules);
 export const useShowChallenge = () => useGameStore(state => state.showChallenge);
 export const useLastWordToChallenge = () => useGameStore(state => state.lastWordToChallenge);
+export const usePendingScore = () => useGameStore(state => state.pendingScore);
+export const useConfirmScore = () => useGameStore(state => state.confirmScore);

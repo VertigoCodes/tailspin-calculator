@@ -47,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed duplicate imports and typo (pendingGameChader → pendingGameChanger)
 - Added test harness with Vitest for scoring, dictionary, deck, dice utilities
 
+### Bug Fixes (see BUGSHEET.md)
+- BUG-001: Keyboard word input with digraph support - 🟡 Fixed (Keyboard token parser + starter card)
+- BUG-002: No End Turn button - 🟡 Fixed (Added Confirm Score & End Turn button)
+- BUG-004: App dictates turn actions - 🟡 Fixed (Removed turn phase gating, passive calculator mode)
+- BUG-005: Scores not accumulating - 🟡 Fixed (Refactored submitWord/confirmScore flow)
+- BUG-003: Card UI elements spilling content / redesign needed - 🔴 Open (Medium)
+
 ---
 
 ## [1.0.0] - 2026-01-08 (Planned)

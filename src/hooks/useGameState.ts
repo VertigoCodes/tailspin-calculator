@@ -58,14 +58,15 @@ export function useGameStatus() {
  */
 export function useWordFormation() {
   const currentWord = useGameStore(state => state.currentWord);
+  const pendingScore = useGameStore(state => state.pendingScore);
+  const pendingGameChanger = useGameStore(state => state.pendingGameChanger);
   const addCard = useGameStore(state => state.addCardToWord);
   const removeCard = useGameStore(state => state.removeCardFromWord);
   const clearWord = useGameStore(state => state.clearCurrentWord);
   const setScoreChanger = useGameStore(state => state.setScoreChanger);
   const validate = useGameStore(state => state.validateCurrentWord);
   const submit = useGameStore(state => state.submitWord);
-  const selectedAction = useGameStore(state => state.selectedAction);
-  const pendingGameChanger = useGameStore(state => state.pendingGameChanger);
+  const confirmScore = useGameStore(state => state.confirmScore);
   const players = useGameStore(state => state.players);
   
   // Live score preview
@@ -75,12 +76,13 @@ export function useWordFormation() {
     players.length
   );
   
+  // Passive mode: can submit whenever we have cards and a valid word
   const canSubmit = currentWord.cards.length > 0 && 
-    currentWord.isValid && 
-    selectedAction === 'make_word';
+    currentWord.isValid;
   
   return {
     currentWord,
+    pendingScore,
     liveScore,
     canSubmit,
     addCard,
@@ -89,7 +91,7 @@ export function useWordFormation() {
     setScoreChanger,
     validate,
     submit,
-    selectedAction,
+    confirmScore,
     pendingGameChanger,
   };
 }
